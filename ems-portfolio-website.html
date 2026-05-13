@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMS Events & Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Cormorant+Garamond:wght@300;400;500;600&family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --gold-pale: #F5E9C5;
+    --deep: #0D0A06;
+    --dark: #1A140B;
+    --mid: #2C2216;
+    --cream: #F9F4EC;
+    --text: #3A2E20;
+    --text-light: #7A6A52;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Cormorant Garamond', serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+    padding: 1.2rem 3rem;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(13,10,6,0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(201,168,76,0.3);
+    animation: slideDown .6s ease forwards;
+  }
+  @keyframes slideDown { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-decoration: none;
+  }
+  .nav-logo span { color: #fff; font-weight: 300; font-size: 0.85rem; display: block; letter-spacing: 4px; margin-top: -2px; }
+
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 2px;
+    text-transform: uppercase; color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    transition: color .3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+    height: 1px; background: var(--gold);
+    transform: scaleX(0); transition: transform .3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    background: var(--deep);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 50%, rgba(201,168,76,0.12) 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 20%, rgba(201,168,76,0.08) 0%, transparent 45%),
+      radial-gradient(ellipse at 60% 80%, rgba(201,168,76,0.06) 0%, transparent 40%);
+  }
+
+  .hero-lines {
+    position: absolute; inset: 0;
+    background-image: 
+      repeating-linear-gradient(90deg, rgba(201,168,76,0.04) 0px, rgba(201,168,76,0.04) 1px, transparent 1px, transparent 80px),
+      repeating-linear-gradient(0deg, rgba(201,168,76,0.04) 0px, rgba(201,168,76,0.04) 1px, transparent 1px, transparent 80px);
+  }
+
+  /* Floating particles */
+  .particles { position: absolute; inset: 0; overflow: hidden; }
+  .particle {
+    position: absolute;
+    width: 3px; height: 3px;
+    background: var(--gold);
+    border-radius: 50%;
+    opacity: 0;
+    animation: float 8s infinite;
+  }
+  .particle:nth-child(1) { left: 10%; top: 20%; animation-delay: 0s; animation-duration: 7s; }
+  .particle:nth-child(2) { left: 30%; top: 60%; animation-delay: 1.5s; animation-duration: 9s; }
+  .particle:nth-child(3) { left: 55%; top: 30%; animation-delay: 3s; animation-duration: 6s; }
+  .particle:nth-child(4) { left: 75%; top: 70%; animation-delay: 0.5s; animation-duration: 8s; }
+  .particle:nth-child(5) { left: 88%; top: 40%; animation-delay: 2s; animation-duration: 7.5s; }
+  .particle:nth-child(6) { left: 20%; top: 80%; animation-delay: 4s; animation-duration: 10s; }
+  .particle:nth-child(7) { left: 65%; top: 15%; animation-delay: 1s; animation-duration: 6.5s; }
+  .particle:nth-child(8) { left: 45%; top: 55%; animation-delay: 3.5s; animation-duration: 8.5s; }
+
+  @keyframes float {
+    0% { opacity: 0; transform: translateY(0) scale(0); }
+    20% { opacity: 0.8; transform: translateY(-20px) scale(1); }
+    80% { opacity: 0.4; transform: translateY(-80px) scale(0.5); }
+    100% { opacity: 0; transform: translateY(-120px) scale(0); }
+  }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    text-align: center; padding: 2rem;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.7rem; font-weight: 600;
+    letter-spacing: 6px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1.5rem;
+    opacity: 0; animation: fadeUp .8s .3s forwards;
+  }
+
+  .hero-ornament {
+    display: flex; align-items: center; justify-content: center; gap: 1rem;
+    margin-bottom: 1.5rem;
+    opacity: 0; animation: fadeUp .8s .4s forwards;
+  }
+  .ornament-line { width: 60px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); }
+  .ornament-line.right { background: linear-gradient(90deg, var(--gold), transparent); }
+  .ornament-diamond { width: 8px; height: 8px; background: var(--gold); transform: rotate(45deg); }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+    opacity: 0; animation: fadeUp .8s .5s forwards;
+  }
+  .hero-title .accent { color: var(--gold); font-style: italic; }
+
+  .hero-sub {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.2rem, 3vw, 2rem);
+    font-weight: 300; font-style: italic;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 2rem;
+    opacity: 0; animation: fadeUp .8s .6s forwards;
+  }
+
+  .hero-divider {
+    width: 2px; height: 60px;
+    background: linear-gradient(var(--gold), transparent);
+    margin: 2rem auto;
+    opacity: 0; animation: fadeUp .8s .7s forwards;
+  }
+
+  .hero-desc {
+    font-size: 1.15rem; font-weight: 300;
+    color: rgba(255,255,255,0.55);
+    max-width: 520px; margin: 0 auto 3rem;
+    line-height: 1.8;
+    opacity: 0; animation: fadeUp .8s .8s forwards;
+  }
+
+  .hero-cta {
+    display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap;
+    opacity: 0; animation: fadeUp .8s .9s forwards;
+  }
+  .btn {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.72rem; font-weight: 700;
+    letter-spacing: 3px; text-transform: uppercase;
+    padding: 1rem 2.5rem;
+    text-decoration: none;
+    transition: all .3s;
+  }
+  .btn-gold {
+    background: var(--gold);
+    color: var(--deep);
+    border: 1px solid var(--gold);
+  }
+  .btn-gold:hover {
+    background: var(--gold-light);
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px rgba(201,168,76,0.3);
+  }
+  .btn-outline {
+    background: transparent;
+    color: rgba(255,255,255,0.8);
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+  .btn-outline:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    transform: translateY(-3px);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SCROLL INDICATOR ── */
+  .scroll-indicator {
+    position: absolute; bottom: 2.5rem; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: .5rem;
+    opacity: 0; animation: fadeUp .8s 1.2s forwards;
+    cursor: pointer;
+  }
+  .scroll-indicator span {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.6rem; letter-spacing: 3px; text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+  }
+  .scroll-mouse {
+    width: 24px; height: 38px;
+    border: 1px solid rgba(201,168,76,0.5);
+    border-radius: 12px;
+    position: relative;
+  }
+  .scroll-mouse::before {
+    content: ''; position: absolute;
+    top: 6px; left: 50%; transform: translateX(-50%);
+    width: 4px; height: 8px;
+    background: var(--gold);
+    border-radius: 2px;
+    animation: scrollBob 2s infinite;
+  }
+  @keyframes scrollBob {
+    0%, 100% { top: 6px; opacity: 1; }
+    60% { top: 18px; opacity: 0; }
+  }
+
+  /* ── SECTION BASE ── */
+  section { padding: 8rem 0; }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 3rem; }
+  .container-wide { max-width: 1400px; margin: 0 auto; padding: 0 2rem; }
+
+  .section-label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 5px;
+    text-transform: uppercase; color: var(--gold);
+    display: flex; align-items: center; gap: .75rem;
+    margin-bottom: 1rem;
+  }
+  .section-label::before {
+    content: ''; display: block;
+    width: 30px; height: 1px; background: var(--gold);
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 700; line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+  }
+  .section-title .italic { font-style: italic; color: var(--gold); }
+
+  /* ── ABOUT ── */
+  #about { background: var(--cream); }
+
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 6rem; align-items: center;
+  }
+
+  .about-image-wrap {
+    position: relative;
+  }
+
+  .about-image-frame {
+    position: relative;
+    aspect-ratio: 4/5;
+    overflow: hidden;
+  }
+
+  .about-image-frame img {
+    width: 100%; height: 100%; object-fit: cover;
+    display: block;
+    transition: transform .8s ease;
+  }
+  .about-image-frame:hover img { transform: scale(1.05); }
+
+  .about-image-frame::before {
+    content: '';
+    position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(to bottom, transparent 60%, rgba(13,10,6,0.4));
+  }
+
+  .about-gold-border {
+    position: absolute;
+    top: -15px; right: -15px;
+    width: 100%; height: 100%;
+    border: 1px solid var(--gold);
+    z-index: -1;
+  }
+
+  .about-badge {
+    position: absolute; bottom: -20px; left: -20px; z-index: 5;
+    background: var(--gold);
+    padding: 1.5rem;
+    text-align: center;
+  }
+  .about-badge .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem; font-weight: 900;
+    color: var(--deep); line-height: 1;
+  }
+  .about-badge .lbl {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.6rem; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--deep);
+  }
+
+  .about-text p {
+    font-size: 1.1rem; line-height: 1.9; color: var(--text-light);
+    margin-bottom: 1.5rem;
+  }
+
+  .about-values {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1rem; margin-top: 2rem;
+  }
+  .value-item {
+    display: flex; align-items: flex-start; gap: .75rem;
+    padding: 1rem;
+    border: 1px solid rgba(201,168,76,0.2);
+    transition: all .3s;
+  }
+  .value-item:hover {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.05);
+    transform: translateY(-3px);
+  }
+  .value-icon {
+    width: 32px; height: 32px;
+    background: var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 1rem;
+  }
+  .value-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.7rem; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase;
+    color: var(--text); margin-bottom: .25rem;
+  }
+  .value-desc { font-size: 0.85rem; color: var(--text-light); }
+
+  /* ── MISSION/VISION ── */
+  #vision {
+    background: var(--dark);
+    position: relative; overflow: hidden;
+  }
+  #vision::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: 
+      radial-gradient(ellipse at 0% 50%, rgba(201,168,76,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 100% 50%, rgba(201,168,76,0.06) 0%, transparent 50%);
+  }
+
+  .mv-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 3rem; position: relative; z-index: 2;
+  }
+
+  .mv-card {
+    padding: 3.5rem;
+    border: 1px solid rgba(201,168,76,0.25);
+    position: relative; overflow: hidden;
+    transition: all .5s;
+  }
+  .mv-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,0.08), transparent);
+    opacity: 0; transition: opacity .5s;
+  }
+  .mv-card:hover::before { opacity: 1; }
+  .mv-card:hover { border-color: var(--gold); transform: translateY(-5px); }
+
+  .mv-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem; font-weight: 900;
+    color: rgba(201,168,76,0.08);
+    position: absolute; top: 1rem; right: 2rem;
+    line-height: 1;
+  }
+
+  .mv-label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.65rem; font-weight: 700;
+    letter-spacing: 4px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1rem;
+  }
+
+  .mv-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem; font-weight: 700;
+    color: #fff; margin-bottom: 1.2rem;
+  }
+
+  .mv-text {
+    font-size: 1.05rem; line-height: 1.85;
+    color: rgba(255,255,255,0.55);
+  }
+
+  /* ── SERVICES ── */
+  #services { background: var(--cream); }
+
+  .services-intro { max-width: 600px; margin-bottom: 4rem; }
+
+  .services-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    background: rgba(201,168,76,0.15);
+  }
+
+  .service-card {
+    background: var(--cream);
+    padding: 2.5rem 2rem;
+    position: relative; overflow: hidden;
+    cursor: default;
+    transition: all .4s;
+  }
+  .service-card::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0;
+    width: 100%; height: 3px;
+    background: var(--gold);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform .4s;
+  }
+  .service-card:hover { background: var(--mid); }
+  .service-card:hover .svc-title { color: var(--gold); }
+  .service-card:hover .svc-desc { color: rgba(255,255,255,0.6); }
+  .service-card:hover::after { transform: scaleX(1); }
+
+  .svc-icon {
+    font-size: 2.2rem; margin-bottom: 1.2rem;
+    display: block;
+  }
+  .svc-num {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.6rem; font-weight: 700;
+    letter-spacing: 3px; color: var(--gold);
+    margin-bottom: .5rem;
+  }
+  .svc-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; font-weight: 700;
+    color: var(--text); margin-bottom: .75rem;
+    transition: color .4s;
+  }
+  .svc-desc {
+    font-size: 0.9rem; line-height: 1.7;
+    color: var(--text-light); transition: color .4s;
+  }
+
+  /* ── FEATURED EVENT ── */
+  #events {
+    background: var(--deep);
+    position: relative; overflow: hidden;
+  }
+  #events::before {
+    content: '"THE PAHILAN WEDDING"';
+    position: absolute;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(4rem, 10vw, 12rem);
+    font-weight: 900; font-style: italic;
+    color: rgba(201,168,76,0.04);
+    white-space: nowrap;
+    top: 50%; transform: translateY(-50%);
+    left: 0; letter-spacing: 5px;
+    pointer-events: none;
+  }
+
+  .event-layout {
+    display: grid; grid-template-columns: 1fr 1.2fr;
+    gap: 5rem; align-items: center;
+    position: relative; z-index: 2;
+  }
+
+  .event-image-stack { position: relative; height: 600px; }
+  .event-img {
+    position: absolute;
+    overflow: hidden;
+  }
+  .event-img img { width: 100%; height: 100%; object-fit: cover; }
+  .event-img-main {
+    top: 0; left: 0;
+    width: 78%; height: 80%;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+  }
+  .event-img-accent {
+    bottom: 0; right: 0;
+    width: 50%; height: 55%;
+    border: 3px solid var(--gold);
+  }
+
+  .event-eyebrow { color: var(--gold); }
+  .event-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 700; color: #fff;
+    line-height: 1.2; margin-bottom: 2rem;
+  }
+  .event-title span { font-style: italic; color: var(--gold); }
+
+  .event-desc {
+    font-size: 1.05rem; line-height: 1.9;
+    color: rgba(255,255,255,0.55);
+    margin-bottom: 2.5rem;
+  }
+
+  .wedding-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: .75rem; margin-bottom: 2.5rem;
+  }
+  .wedding-item {
+    display: flex; align-items: center; gap: .5rem;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.72rem; font-weight: 500;
+    letter-spacing: 0.5px;
+    color: rgba(255,255,255,0.6);
+  }
+  .wedding-item::before {
+    content: '✦'; color: var(--gold); font-size: .6rem;
+  }
+
+  /* ── PARTNERS ── */
+  #partners { background: var(--cream); }
+
+  .partners-intro { max-width: 600px; margin-bottom: 4rem; }
+
+  .partners-scroll {
+    overflow: hidden; position: relative;
+  }
+  .partners-scroll::before, .partners-scroll::after {
+    content: ''; position: absolute;
+    top: 0; bottom: 0; width: 120px; z-index: 2;
+    pointer-events: none;
+  }
+  .partners-scroll::before { left: 0; background: linear-gradient(90deg, var(--cream), transparent); }
+  .partners-scroll::after { right: 0; background: linear-gradient(-90deg, var(--cream), transparent); }
+
+  .partners-track {
+    display: flex; gap: 2px;
+    animation: scrollPartners 30s linear infinite;
+    width: max-content;
+  }
+  .partners-track:hover { animation-play-state: paused; }
+
+  @keyframes scrollPartners {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .partner-chip {
+    padding: 1.5rem 2.5rem;
+    background: #fff;
+    border: 1px solid rgba(201,168,76,0.15);
+    white-space: nowrap;
+    transition: all .3s;
+    cursor: default;
+  }
+  .partner-chip:hover {
+    border-color: var(--gold);
+    background: var(--gold-pale);
+  }
+  .partner-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem; font-weight: 600;
+    color: var(--text);
+  }
+  .partner-role {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.6rem; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--text-light);
+    margin-top: .25rem;
+  }
+
+  /* ── SWOT ── */
+  #swot {
+    background: var(--mid);
+    position: relative;
+  }
+
+  .swot-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1.5rem; margin-top: 3rem;
+  }
+
+  .swot-card {
+    padding: 2.5rem;
+    position: relative; overflow: hidden;
+  }
+  .swot-card-s { background: rgba(201,168,76,0.12); border-left: 3px solid #4CAF50; }
+  .swot-card-w { background: rgba(201,168,76,0.08); border-left: 3px solid #FF7043; }
+  .swot-card-o { background: rgba(201,168,76,0.12); border-left: 3px solid #42A5F5; }
+  .swot-card-t { background: rgba(201,168,76,0.08); border-left: 3px solid #AB47BC; }
+
+  .swot-tag {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.65rem; font-weight: 700;
+    letter-spacing: 4px; text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .swot-card-s .swot-tag { color: #66BB6A; }
+  .swot-card-w .swot-tag { color: #FF8A65; }
+  .swot-card-o .swot-tag { color: #64B5F6; }
+  .swot-card-t .swot-tag { color: #CE93D8; }
+
+  .swot-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; font-weight: 700;
+    color: #fff; margin-bottom: 1rem;
+  }
+
+  .swot-list { list-style: none; }
+  .swot-list li {
+    font-size: 0.9rem; line-height: 1.7;
+    color: rgba(255,255,255,0.55);
+    padding: .4rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    padding-left: 1rem;
+    position: relative;
+  }
+  .swot-list li::before { content: '—'; position: absolute; left: 0; color: rgba(255,255,255,0.2); }
+
+  /* ── CONTACT / FOOTER ── */
+  #contact {
+    background: var(--deep);
+    padding: 8rem 0 0;
+  }
+
+  .contact-banner {
+    text-align: center; padding: 0 2rem 5rem;
+    border-bottom: 1px solid rgba(201,168,76,0.15);
+  }
+  .contact-banner .section-label { justify-content: center; }
+  .contact-banner .section-label::before { display: none; }
+
+  .contact-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 900; color: #fff;
+    margin-bottom: 1.5rem;
+  }
+  .contact-title .gold { color: var(--gold); font-style: italic; }
+
+  .contact-info {
+    display: flex; gap: 4rem; justify-content: center;
+    flex-wrap: wrap; margin-top: 3rem;
+  }
+  .c-item {
+    text-align: center;
+    transition: transform .3s;
+  }
+  .c-item:hover { transform: translateY(-5px); }
+  .c-label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.6rem; font-weight: 700;
+    letter-spacing: 3px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: .5rem;
+  }
+  .c-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem; color: rgba(255,255,255,0.75);
+  }
+
+  footer {
+    padding: 2.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; font-weight: 700;
+    color: var(--gold);
+  }
+  .footer-copy {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.65rem; letter-spacing: 1.5px;
+    color: rgba(255,255,255,0.3);
+  }
+  .footer-trained {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.6rem; letter-spacing: 1px;
+    color: rgba(255,255,255,0.25);
+  }
+
+  /* ── STATS STRIP ── */
+  .stats-strip {
+    background: var(--gold);
+    padding: 2.5rem 0;
+  }
+  .stats-inner {
+    display: flex; justify-content: center; gap: 6rem;
+    flex-wrap: wrap;
+  }
+  .stat-item { text-align: center; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem; font-weight: 900;
+    color: var(--deep); line-height: 1;
+  }
+  .stat-lbl {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.65rem; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: rgba(13,10,6,0.65);
+    margin-top: .3rem;
+  }
+
+  /* ── REVEAL ANIMATION ── */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .about-grid, .mv-grid, .event-layout, .swot-grid { grid-template-columns: 1fr; }
+    .about-image-wrap { max-width: 450px; margin: 0 auto; }
+    .services-grid { grid-template-columns: 1fr 1fr; }
+    .event-image-stack { height: 350px; }
+    .container { padding: 0 1.5rem; }
+    .stats-inner { gap: 3rem; }
+  }
+
+  @media (max-width: 600px) {
+    .services-grid, .about-values, .wedding-grid { grid-template-columns: 1fr; }
+    .hero-cta { flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="#hero" class="nav-logo">EMS<span>Events & Management</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#vision">Vision</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#events">Events</a></li>
+    <li><a href="#partners">Partners</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-lines"></div>
+  <div class="particles">
+    <div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div>
+  </div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">EMS NC-III · Brightech Training & Assessment Academy</p>
+    <div class="hero-ornament">
+      <div class="ornament-line"></div>
+      <div class="ornament-diamond"></div>
+      <div class="ornament-line right"></div>
+    </div>
+    <h1 class="hero-title"><span class="accent">EMS</span></h1>
+    <p class="hero-sub">Events &amp; Management</p>
+    <div class="hero-divider"></div>
+    <p class="hero-desc">Crafting meaningful, organized, and unforgettable experiences — from intimate celebrations to grand corporate occasions — in Pagadian City and beyond.</p>
+    <div class="hero-cta">
+      <a href="#services" class="btn btn-gold">Our Services</a>
+      <a href="#events" class="btn btn-outline">View Events</a>
+    </div>
+  </div>
+
+  <div class="scroll-indicator" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">
+    <div class="scroll-mouse"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="stats-inner">
+    <div class="stat-item">
+      <div class="stat-num">19</div>
+      <div class="stat-lbl">Corporate Owners</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">10+</div>
+      <div class="stat-lbl">Event Services</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">14</div>
+      <div class="stat-lbl">Trusted Partners</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">4</div>
+      <div class="stat-lbl">Event Categories</div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-image-wrap reveal">
+        <div class="about-image-frame">
+          <img src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=800&q=80" alt="Elegant event setup">
+          <div class="about-gold-border"></div>
+        </div>
+        <div class="about-badge">
+          <div class="num">NC-III</div>
+          <div class="lbl">Certified Team</div>
+        </div>
+      </div>
+
+      <div class="about-text reveal">
+        <p class="section-label">Who We Are</p>
+        <h2 class="section-title">A Pioneering Force in <span class="italic">Event Excellence</span></h2>
+        <p>EMS Events & Management is a dynamic, client-centered events company based in Purok Banaba, Lenienza, Pagadian City, Zamboanga del Sur — founded by the pioneering batch of EMS NC-III trainees.</p>
+        <p>Composed of 19 dedicated professionals, we bring creativity, teamwork, and unwavering commitment to every event we manage — from intimate personal celebrations to large-scale corporate and socio-cultural programs.</p>
+
+        <div class="about-values">
+          <div class="value-item">
+            <div class="value-icon">✦</div>
+            <div>
+              <div class="value-title">Excellence</div>
+              <div class="value-desc">Delivering quality in every event.</div>
+            </div>
+          </div>
+          <div class="value-item">
+            <div class="value-icon">⬧</div>
+            <div>
+              <div class="value-title">Integrity</div>
+              <div class="value-desc">Honest &amp; transparent operations.</div>
+            </div>
+          </div>
+          <div class="value-item">
+            <div class="value-icon">◈</div>
+            <div>
+              <div class="value-title">Creativity</div>
+              <div class="value-desc">Unique, innovative event concepts.</div>
+            </div>
+          </div>
+          <div class="value-item">
+            <div class="value-icon">❋</div>
+            <div>
+              <div class="value-title">Teamwork</div>
+              <div class="value-desc">Collaborative excellence always.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VISION / MISSION -->
+<section id="vision">
+  <div class="container">
+    <div style="text-align:center; margin-bottom:4rem;" class="reveal">
+      <p class="section-label" style="justify-content:center;"><span></span>Our Purpose</p>
+      <h2 class="section-title" style="color:#fff;">Where We're Headed &amp; <span class="italic">Why We Exist</span></h2>
+    </div>
+    <div class="mv-grid">
+      <div class="mv-card reveal">
+        <div class="mv-number">01</div>
+        <div class="mv-label">Our Vision</div>
+        <h3 class="mv-title">Leading with Purpose</h3>
+        <p class="mv-text">To become one of the leading and most trusted event management companies in Pagadian City and neighboring communities — providing innovative, professional, and memorable event experiences.</p>
+      </div>
+      <div class="mv-card reveal">
+        <div class="mv-number">02</div>
+        <div class="mv-label">Our Mission</div>
+        <h3 class="mv-title">Committed to Excellence</h3>
+        <p class="mv-text">To deliver high-quality, client-centered event services; promote creativity and professionalism; create meaningful experiences; support cultural engagement; and develop competent future professionals in the events industry.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="container">
+    <div class="services-intro reveal">
+      <p class="section-label">What We Do</p>
+      <h2 class="section-title">Full-Spectrum <span class="italic">Event Services</span></h2>
+      <p style="color:var(--text-light); font-size:1.05rem; line-height:1.8;">From the first concept to the final curtain call, we handle every detail with precision and passion.</p>
+    </div>
+
+    <div class="services-grid reveal">
+      <div class="service-card">
+        <span class="svc-icon">💍</span>
+        <div class="svc-num">01</div>
+        <h3 class="svc-title">Personal Events</h3>
+        <p class="svc-desc">Weddings, debuts, birthdays, anniversaries, baby showers — every milestone deserves perfect execution.</p>
+      </div>
+      <div class="service-card">
+        <span class="svc-icon">🏢</span>
+        <div class="svc-num">02</div>
+        <h3 class="svc-title">Corporate Events</h3>
+        <p class="svc-desc">Seminars, conferences, product launches, team-building, and award ceremonies handled professionally.</p>
+      </div>
+      <div class="service-card">
+        <span class="svc-icon">🎭</span>
+        <div class="svc-num">03</div>
+        <h3 class="svc-title">Socio-Cultural</h3>
+        <p class="svc-desc">Cultural presentations, festivals, school programs, and community events promoting unity and heritage.</p>
+      </div>
+      <div class="service-card">
+        <span class="svc-icon">🎨</span>
+        <div class="svc-num">04</div>
+        <h3 class="svc-title">Venue Styling</h3>
+        <p class="svc-desc">Creative thematic design, decoration, table setups, and ambiance styling tailored to your vision.</p>
+      </div>
+      <div class="service-card">
+        <span class="svc-icon">🎤</span>
+        <div class="svc-num">05</div>
+        <h3 class="svc-title">Hosting & Program</h3>
+        <p class="svc-desc">Professional hosts, program facilitation, and audience engagement that keep events lively and on schedule.</p>
+      </div>
+      <div class="service-card">
+        <span class="svc-icon">🔊</span>
+        <div class="svc-num">06</div>
+        <h3 class="svc-title">Technical Support</h3>
+        <p class="svc-desc">Sound systems, lighting rigs, multimedia presentations, and full stage production coordination.</p>
+      </div>
+      <div class="service-card">
+        <span class="svc-icon">📣</span>
+        <div class="svc-num">07</div>
+        <h3 class="svc-title">Marketing & Promo</h3>
+        <p class="svc-desc">Invitations, publicity materials, social media campaigns, and audience engagement strategies.</p>
+      </div>
+      <div class="service-card">
+        <span class="svc-icon">🌿</span>
+        <div class="svc-num">08</div>
+        <h3 class="svc-title">Leisure Events</h3>
+        <p class="svc-desc">Outings, recreational programs, entertainment activities, and social gatherings for every group.</p>
+      </div>
+      <div class="service-card">
+        <span class="svc-icon">📋</span>
+        <div class="svc-num">09</div>
+        <h3 class="svc-title">Logistics & Guests</h3>
+        <p class="svc-desc">Registration, guest assistance, transportation coordination, and comprehensive event logistics management.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED EVENT -->
+<section id="events">
+  <div class="container">
+    <div class="event-layout">
+      <div class="event-image-stack reveal">
+        <div class="event-img event-img-main">
+          <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=800&q=80" alt="Wedding ceremony">
+        </div>
+        <div class="event-img event-img-accent">
+          <img src="https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=600&q=80" alt="Wedding reception">
+        </div>
+      </div>
+
+      <div class="reveal">
+        <p class="section-label event-eyebrow">Featured Client Event</p>
+        <h2 class="event-title">The Pahilan <span>Wedding</span></h2>
+        <p class="event-desc">A beautifully orchestrated intimate wedding celebration — where both the ceremony and reception were held in one elegant venue, surrounded only by family, relatives, and closest friends. EMS delivered a complete end-to-end wedding experience.</p>
+
+        <div class="wedding-grid">
+          <div class="wedding-item">Pre &amp; Post-Nuptial Services</div>
+          <div class="wedding-item">Food &amp; Catering</div>
+          <div class="wedding-item">Venue Styling &amp; Decoration</div>
+          <div class="wedding-item">Professional Photography</div>
+          <div class="wedding-item">Hair &amp; Make-Up Services</div>
+          <div class="wedding-item">Lights &amp; Sounds</div>
+          <div class="wedding-item">Bridal Car Service</div>
+          <div class="wedding-item">Hotel Accommodation</div>
+          <div class="wedding-item">Custom Invitation Design</div>
+          <div class="wedding-item">Full Hosting &amp; Program</div>
+        </div>
+
+        <a href="#contact" class="btn btn-gold">Book Your Event</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PARTNERS -->
+<section id="partners">
+  <div class="container">
+    <div class="partners-intro reveal">
+      <p class="section-label">Our Network</p>
+      <h2 class="section-title">Trusted <span class="italic">Suppliers &amp; Partners</span></h2>
+      <p style="color:var(--text-light); font-size:1.05rem; line-height:1.8;">We collaborate with the finest local professionals and businesses to deliver exceptional event experiences.</p>
+    </div>
+  </div>
+
+  <div class="partners-scroll reveal">
+    <div class="partners-track" id="partnerTrack">
+      <!-- Original set -->
+      <div class="partner-chip"><div class="partner-name">Ryan Crafts &amp; Creation</div><div class="partner-role">Event Styling</div></div>
+      <div class="partner-chip"><div class="partner-name">Allura Events</div><div class="partner-role">Event Concepts</div></div>
+      <div class="partner-chip"><div class="partner-name">S and D Lights &amp; Sounds</div><div class="partner-role">Audio &amp; Lighting</div></div>
+      <div class="partner-chip"><div class="partner-name">Marj Make-up Artistry</div><div class="partner-role">Hair &amp; Make-Up</div></div>
+      <div class="partner-chip"><div class="partner-name">Earth Cakes by Neil</div><div class="partner-role">Cake &amp; Desserts</div></div>
+      <div class="partner-chip"><div class="partner-name">S &amp; D Apparel</div><div class="partner-role">Wardrobe</div></div>
+      <div class="partner-chip"><div class="partner-name">MIFANCO Catering</div><div class="partner-role">Food &amp; Catering</div></div>
+      <div class="partner-chip"><div class="partner-name">Ara's Kakanin</div><div class="partner-role">Native Delicacies</div></div>
+      <div class="partner-chip"><div class="partner-name">Bayos Car Rental</div><div class="partner-role">Transportation</div></div>
+      <div class="partner-chip"><div class="partner-name">J&amp;S Photography</div><div class="partner-role">Photography</div></div>
+      <div class="partner-chip"><div class="partner-name">Che Jewelry Shop</div><div class="partner-role">Jewelry Services</div></div>
+      <div class="partner-chip"><div class="partner-name">Clever &amp; CMae Events</div><div class="partner-role">Coordination</div></div>
+      <div class="partner-chip"><div class="partner-name">Brightech Academy</div><div class="partner-role">Training &amp; Assessment</div></div>
+      <!-- Duplicate for seamless loop -->
+      <div class="partner-chip"><div class="partner-name">Ryan Crafts &amp; Creation</div><div class="partner-role">Event Styling</div></div>
+      <div class="partner-chip"><div class="partner-name">Allura Events</div><div class="partner-role">Event Concepts</div></div>
+      <div class="partner-chip"><div class="partner-name">S and D Lights &amp; Sounds</div><div class="partner-role">Audio &amp; Lighting</div></div>
+      <div class="partner-chip"><div class="partner-name">Marj Make-up Artistry</div><div class="partner-role">Hair &amp; Make-Up</div></div>
+      <div class="partner-chip"><div class="partner-name">Earth Cakes by Neil</div><div class="partner-role">Cake &amp; Desserts</div></div>
+      <div class="partner-chip"><div class="partner-name">S &amp; D Apparel</div><div class="partner-role">Wardrobe</div></div>
+      <div class="partner-chip"><div class="partner-name">MIFANCO Catering</div><div class="partner-role">Food &amp; Catering</div></div>
+      <div class="partner-chip"><div class="partner-name">Ara's Kakanin</div><div class="partner-role">Native Delicacies</div></div>
+      <div class="partner-chip"><div class="partner-name">Bayos Car Rental</div><div class="partner-role">Transportation</div></div>
+      <div class="partner-chip"><div class="partner-name">J&amp;S Photography</div><div class="partner-role">Photography</div></div>
+      <div class="partner-chip"><div class="partner-name">Che Jewelry Shop</div><div class="partner-role">Jewelry Services</div></div>
+      <div class="partner-chip"><div class="partner-name">Clever &amp; CMae Events</div><div class="partner-role">Coordination</div></div>
+      <div class="partner-chip"><div class="partner-name">Brightech Academy</div><div class="partner-role">Training &amp; Assessment</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SWOT -->
+<section id="swot">
+  <div class="container">
+    <div class="reveal" style="margin-bottom:1rem;">
+      <p class="section-label" style="color:var(--gold-light);">Strategic Analysis</p>
+      <h2 class="section-title" style="color:#fff;">Our SWOT <span class="italic">Analysis</span></h2>
+    </div>
+    <div class="swot-grid">
+      <div class="swot-card swot-card-s reveal">
+        <div class="swot-tag">Strengths</div>
+        <h3 class="swot-title">What We Excel At</h3>
+        <ul class="swot-list">
+          <li>Young, creative &amp; motivated 19-member team</li>
+          <li>EMS NC-III trained competencies</li>
+          <li>Diverse event service portfolio</li>
+          <li>Strong teamwork &amp; organizational structure</li>
+        </ul>
+      </div>
+      <div class="swot-card swot-card-w reveal">
+        <div class="swot-tag">Weaknesses</div>
+        <h3 class="swot-title">Areas to Develop</h3>
+        <ul class="swot-list">
+          <li>Limited industry experience as pioneer batch</li>
+          <li>Limited financial resources &amp; equipment</li>
+          <li>Limited client network &amp; brand recognition</li>
+          <li>Lack of advanced event management exposure</li>
+        </ul>
+      </div>
+      <div class="swot-card swot-card-o reveal">
+        <div class="swot-tag">Opportunities</div>
+        <h3 class="swot-title">Growth Potential</h3>
+        <ul class="swot-list">
+          <li>Growing demand for event services in Pagadian</li>
+          <li>Social media platforms for promotion</li>
+          <li>Partnerships with schools, LGUs, private orgs</li>
+          <li>Expanding socio-cultural community events</li>
+        </ul>
+      </div>
+      <div class="swot-card swot-card-t reveal">
+        <div class="swot-tag">Threats</div>
+        <h3 class="swot-title">Challenges Ahead</h3>
+        <ul class="swot-list">
+          <li>Competition from established event organizers</li>
+          <li>Limited budgets of potential clients</li>
+          <li>Sudden schedule changes &amp; event emergencies</li>
+          <li>Economic challenges affecting event demand</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-banner reveal">
+      <p class="section-label">Get in Touch</p>
+      <h2 class="contact-title">Let's Create <span class="gold">Something Memorable</span></h2>
+      <p style="color:rgba(255,255,255,0.5); font-size:1.1rem; max-width:500px; margin:0 auto; line-height:1.8;">Ready to turn your vision into an unforgettable experience? Reach out to the EMS team today.</p>
+
+      <div class="contact-info">
+        <div class="c-item">
+          <div class="c-label">📍 Address</div>
+          <div class="c-value">Purok Banaba, Brgy. Lenienza<br>Pagadian City, Zamboanga del Sur</div>
+        </div>
+        <div class="c-item">
+          <div class="c-label">📞 Contact</div>
+          <div class="c-value">0967-304-4982</div>
+        </div>
+        <div class="c-item">
+          <div class="c-label">🌐 Website</div>
+          <div class="c-value">www.ems.com/ph</div>
+        </div>
+        <div class="c-item">
+          <div class="c-label">🏫 Training Center</div>
+          <div class="c-value">Brightech Training &amp;<br>Assessment Academy Corp.</div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="footer-logo">EMS Events &amp; Management</div>
+      <div class="footer-copy">© 2025 EMS Events &amp; Management · Pagadian City · All rights reserved</div>
+      <div class="footer-trained">EMS NC-III · Brightech Academy</div>
+    </footer>
+  </div>
+</section>
+
+<script>
+// Intersection Observer for reveal animations
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), i * 100);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Smooth scroll for nav links
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+// Nav background on scroll
+const nav = document.querySelector('nav');
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 50) {
+    nav.style.background = 'rgba(13,10,6,0.98)';
+  } else {
+    nav.style.background = 'rgba(13,10,6,0.92)';
+  }
+});
+</script>
+</body>
+</html>
